@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Linear Interpolator</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --accent: #38bdf8;
+      --danger: #f87171;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 30px 25px;
+      max-width: 600px;
+      width: 100%;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    }
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+    label {
+      display: block;
+      margin-top: 20px;
+      font-size: 1.1rem;
+    }
+    select, input {
+      width: 100%;
+      padding: 14px;
+      font-size: 1.1rem;
+      margin-top: 6px;
+      border-radius: 12px;
+      border: none;
+      outline: none;
+      background: #334155;
+      color: var(--text);
+    }
+    input:focus, select:focus {
+      border: 2px solid var(--accent);
+    }
+    .row {
+      display: flex;
+      gap: 15px;
+    }
+    .row input {
+      flex: 1;
+    }
+    button {
+      width: 48%;
+      padding: 15px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease-in-out;
+    }
+    .btns {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 25px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+    }
+    .btn-primary:hover {
+      background: #0ea5e9;
+    }
+    .btn-clear {
+      background: var(--danger);
+      color: #fff;
+    }
+    .btn-clear:hover {
+      background: #ef4444;
+    }
+    .result {
+      margin-top: 25px;
+      padding: 18px;
+      background: #334155;
+      border-radius: 12px;
+      font-size: 1.2rem;
+      text-align: center;
+    }
+    .error {
+      color: var(--danger);
+      font-size: 1rem;
+      margin-top: 12px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Linear Interpolator</h1>
+
+    <label for="mode">Mode</label>
+    <select id="mode">
+      <option value="two">Two-point interpolation</option>
+    </select>
+
+    <label>Point A (x₀ , y₀)</label>
+    <div class="row">
+      <input type="number" id="x0" placeholder="x₀">
+      <input type="number" id="y0" placeholder="y₀">
+    </div>
+
+    <label>Point B (x₁ , y₁)</label>
+    <div class="row">
+      <input type="number" id="x1" placeholder="x₁">
+      <input type="number" id="y1" placeholder="y₁">
+    </div>
+
+    <label for="target">Target x</label>
+    <input type="number" id="target" placeholder="Enter x">
+
+    <div class="btns">
+      <button class="btn-primary" onclick="interpolate()">Interpolate</button>
+      <button class="btn-clear" onclick="clearForm()">Clear</button>
+    </div>
+
+    <div id="message" class="error"></div>
+    <div id="result" class="result" style="display:none;"></div>
+  </div>
+
+  <script>
+    function interpolate() {
+      const x0 = parseFloat(document.getElementById("x0").value);
+      const y0 = parseFloat(document.getElementById("y0").value);
+      const x1 = parseFloat(document.getElementById("x1").value);
+      const y1 = parseFloat(document.getElementById("y1").value);
+      const xt = parseFloat(document.getElementById("target").value);
+
+      const msg = document.getElementById("message");
+      const res = document.getElementById("result");
+
+      msg.innerText = "";
+      res.style.display = "none";
+
+      if ([x0,y0,x1,y1,xt].some(isNaN)) {
+        msg.innerText = "⚠️ Enter valid numbers in all fields.";
+        return;
+      }
+      if (x0 === x1) {
+        msg.innerText = "⚠️ x₀ and x₁ cannot be the same.";
+        return;
+      }
+
+      const yt = y0 + ((y1 - y0) / (x1 - x0)) * (xt - x0);
+      res.innerText = `Interpolated y at x = ${xt} → ${yt.toFixed(3)}`;
+      res.style.display = "block";
+    }
+
+    function clearForm() {
+      ["x0","y0","x1","y1","target"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("message").innerText = "";
+      document.getElementById("result").style.display = "none";
+    }
+  </script>
+</body>
+</html>
